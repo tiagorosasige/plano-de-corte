@@ -1,0 +1,118 @@
+@if (trabalho(); as t) {
+  <p class="topo-trabalho">
+    <a href="#">← Trocar</a>
+    <span>{{ t.nome }} · corte {{ atual() ? feitos() + 1 : total() }} de {{ total() }}</span>
+  </p>
+
+  @if (mudou()) {
+    <p class="alerta">O plano deste trabalho mudou. A contagem recomeçou.</p>
+  }
+
+  @if (atual(); as a) {
+    <h1>Barra {{ a.barra + 1 }} de {{ barras().length }} · {{ a.perfil }}</h1>
+    <p class="origem">
+      @if (a.daPrateleira) {
+        Pegue na prateleira a ponta de <strong>{{ mm(a.barraMm) }} mm</strong>
+      } @else {
+        Barra nova de {{ mm(a.barraMm) }} mm
+      }
+    </p>
+    @if (a.anterior; as b) {
+      <p class="alerta">
+        Barra anterior:
+        @if (b.sobraMm >= t.minimoMm) {
+          guarde a ponta de {{ mm(b.sobraMm) }} mm
+        } @else if (b.sobraMm > 0) {
+          a ponta de {{ mm(b.sobraMm) }} mm é refugo
+        } @else {
+          não sobrou nada
+        }
+      </p>
+    }
+
+    <div class="serra">
+      <!-- A barra em pé, em escala: o topo é a ponta por onde se começa. -->
+      <svg width="100%" height="100%" aria-hidden="true">
+        @for (p of a.pedacos; track $index) {
+          <rect
+            [class.cortado]="$index < a.pedaco"
+            [class.proximo]="$index === a.pedaco"
+            width="100%"
+            [attr.y]="(p.inicioMm / a.barraMm) * 100 + '%'"
+            [attr.height]="(p.comprimentoMm / a.barraMm) * 100 + '%'"
+          />
+          <text
+            x="50%"
+            [attr.y]="((p.inicioMm + p.comprimentoMm / 2) / a.barraMm) * 100 + '%'"
+          >
+            {{ $index < a.pedaco ? '✓' : mm(p.comprimentoMm) }}
+          </text>
+        }
+        @if (a.sobraMm > 0) {
+          <rect
+            class="sobra"
+            width="100%"
+            [attr.y]="(1 - a.sobraMm / a.barraMm) * 100 + '%'"
+            [attr.height]="(a.sobraMm / a.barraMm) * 100 + '%'"
+          />
+        }
+      </svg>
+
+      <div class="medida" aria-live="polite">
+        <span>Corte em</span>
+        <strong>{{ mm(a.proximo.comprimentoMm) }}</strong>
+        <span>mm</span>
+        <b>{{ a.proximo.nome }}</b>
+      </div>
+    </div>
+
+    <div class="botoes">
+      @if (aviso()) {
+        <p class="alerta" role="alert">{{ aviso() }}</p>
+      }
+      <button type="button" class="cortei" (click)="cortei()">Cortei</button>
+      <button type="button" [disabled]="feitos() === 0" (click)="desfazer()">
+        Desfazer último
+      </button>
+    </div>
+  } @else {
+    <h1>Tudo cortado</h1>
+
+    @if (guardar().length) {
+      <p class="origem">Guarde na prateleira:</p>
+      <ul>
+        @for (g of guardar(); track g.perfil + g.comprimentoMm) {
+          <li>
+            <strong>{{ g.quantas }}× {{ mm(g.comprimentoMm) }} mm</strong>
+            {{ g.perfil }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="origem">Nenhuma ponta chega a {{ mm(t.minimoMm) }} mm. Nada a guardar.</p>
+    }
+
+    <div class="botoes">
+      <form method="post" [attr.action]="'/PlanoDeCorte/Cortar/' + t.id">
+        <input type="hidden" name="__RequestVerificationToken" [value]="codigo" />
+        <input type="hidden" name="planoId" [value]="t.planoId" />
+        <input type="hidden" name="voltar" value="oficina" />
+        <button type="submit" class="cortei">
+          {{ guardar().length ? 'Guardei' : 'Concluir' }}
+        </button>
+      </form>
+      <button type="button" (click)="desfazer()">Desfazer último</button>
+    </div>
+  }
+} @else {
+  <h1>Modo oficina</h1>
+  <p class="origem">Qual trabalho vai para a serra?</p>
+  @for (t of pendentes; track t.id) {
+    <a class="escolha" [href]="'#' + t.id">
+      <strong>{{ t.nome }}</strong>
+      <span>{{ t.barras }} barras novas · {{ t.sobrasUsadas }} da prateleira</span>
+    </a>
+  } @empty {
+    <p>Não há trabalho esperando corte.</p>
+  }
+}

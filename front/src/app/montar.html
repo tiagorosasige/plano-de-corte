@@ -1,0 +1,104 @@
+<a class="voltar" href="/">← Trabalhos</a>
+<h1>Montar trabalho</h1>
+
+<div class="tipos" role="group" aria-label="Tipo de peça">
+  @for (t of tipos; track t) {
+    <button type="button" [attr.aria-pressed]="t === tipo()" (click)="tipo.set(t)">
+      {{ modelos[t].nome }}
+    </button>
+  }
+</div>
+
+<div class="tela">
+  <section class="cartao">
+    <div class="medidas">
+      @for (campo of campos; track campo) {
+        <label>
+          {{ modelos[tipo()].rotulos[campo] }} (mm)
+          <input
+            type="number"
+            inputmode="numeric"
+            [value]="rascunho().medidas[campo]"
+            (input)="medir(campo, $event)"
+          />
+        </label>
+      }
+    </div>
+
+    @if (desenho(); as d) {
+      <svg [attr.viewBox]="d.caixa" role="img" [attr.aria-label]="'Desenho com cotas'">
+        <path class="barra" [attr.d]="d.barras" />
+        <path class="quadro" [attr.d]="d.quadro" />
+        @for (c of d.cotas; track $index) {
+          <path class="cota" [attr.d]="c.linha" />
+          <text
+            [attr.x]="c.x"
+            [attr.y]="c.y"
+            [attr.transform]="c.emPe ? 'rotate(-90 ' + c.x + ' ' + c.y + ')' : null"
+          >
+            {{ c.texto }}
+          </text>
+        }
+      </svg>
+    } @else {
+      <ul class="erros" aria-live="polite">
+        @for (erro of erros(); track erro) {
+          <li>{{ erro }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="cartao">
+    <h2>Lista de peças <small>{{ total() }} peças</small></h2>
+    <!-- Cada peça em um bloco: o nome ganha a linha inteira e quebra se for comprido. -->
+    <ul>
+      @for (l of linhas(); track tipo() + l.chave) {
+        <li [class.alterada]="l.alterada || l.manual">
+          <label class="nome">
+            Peça
+            <textarea rows="1" [value]="l.nome" (change)="editar(l, 'nome', $event)"></textarea>
+          </label>
+          <label class="perfil">
+            Perfil
+            <textarea rows="1" [value]="l.perfil" (change)="editar(l, 'perfil', $event)"></textarea>
+          </label>
+          <label>
+            Medida (mm)
+            <input
+              class="numero"
+              type="number"
+              [value]="l.comprimentoMm"
+              (change)="editar(l, 'comprimentoMm', $event)"
+            />
+          </label>
+          <label>
+            Qtd.
+            <input
+              class="numero"
+              type="number"
+              [value]="l.quantidade"
+              (change)="editar(l, 'quantidade', $event)"
+            />
+          </label>
+          @if (l.comprimentoMm > barraMm) {
+            <span class="aviso">Maior que a barra de 6 m</span>
+          }
+          @if (l.manual) {
+            <button type="button" (click)="desfazer(l)">Remover</button>
+          } @else if (l.alterada) {
+            <button type="button" (click)="desfazer(l)">Voltar ao automático</button>
+          }
+        </li>
+      }
+    </ul>
+    <button type="button" class="incluir" (click)="incluir()">+ Incluir peça</button>
+    <p class="nota">
+      As linhas marcadas em laranja foram mudadas à mão e não alteram o desenho.
+    </p>
+  </section>
+
+  <section class="cartao">
+    <app-salvar [tipo]="tipo()" [medida]="medida()" [pecas]="pecas()" />
+  </section>
+</div>

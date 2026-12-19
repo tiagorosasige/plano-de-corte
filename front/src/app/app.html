@@ -1,0 +1,79 @@
+@if (aberto(); as trabalho) {
+  @if (naFolha()) {
+    <app-folha [trabalho]="trabalho" />
+  } @else {
+    <app-plano [trabalho]="trabalho" />
+  }
+} @else {
+  <h1>Plano de Corte</h1>
+  <p class="legenda">Barras de 6 m, disco de 3 mm · economia em relação ao corte na ordem da lista</p>
+
+  <p><a class="novo" href="/Trabalho">+ Montar trabalho</a></p>
+
+  <div class="trabalhos">
+    @for (t of trabalhos; track t.nome) {
+      <a class="cartao" [href]="'#' + t.id">
+        <article>
+          <header>
+            <h2>{{ t.nome }}</h2>
+            <span>{{ t.cliente }} · {{ t.medida }}</span>
+            @if (t.cortado) {
+              <strong> · Cortado em {{ t.cortadoEm }}</strong>
+            } @else if (t.iniciado) {
+              <strong> · Em corte</strong>
+            }
+          </header>
+
+          <app-desenho [tipo]="t.tipo" />
+
+          <dl class="numeros">
+            <div>
+              <dt>Barras novas</dt>
+              <dd>{{ t.barras }}</dd>
+              @if (t.sobrasUsadas > 0) {
+                <dd class="percentual">+ {{ t.sobrasUsadas }} da prateleira</dd>
+              }
+            </div>
+            <div>
+              <dt>Sobra</dt>
+              <dd>{{ metros(t.sobraMm) }}<small>m</small></dd>
+              <dd class="percentual">{{ t.percentual }}% do material</dd>
+            </div>
+          </dl>
+
+          <p class="economia">
+            @if (t.economiaBarras > 0) {
+              Economia:
+              <strong>{{ reais(t.economiaReais) }}</strong>
+              {{ t.economiaBarras }} {{ t.economiaBarras === 1 ? 'barra' : 'barras' }} ·
+              {{ metros(t.economiaMm) }} m
+            } @else {
+              Mesmo número de barras da ordem da lista
+            }
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Perfil</th>
+                <th>Barras</th>
+                <th>Sobra</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of t.perfis; track p.perfil) {
+                <tr>
+                  <td>{{ p.perfil }}</td>
+                  <td>{{ p.barras }}</td>
+                  <td>{{ metros(p.sobraMm) }} m</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      </a>
+    } @empty {
+      <p>Nenhum trabalho cadastrado.</p>
+    }
+  </div>
+}

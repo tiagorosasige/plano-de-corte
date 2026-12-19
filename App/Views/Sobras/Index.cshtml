@@ -1,0 +1,10 @@
+@model TelaSobras
+@{
+    ViewData["Title"] = "Sobras";
+}
+
+<app-sobras></app-sobras>
+
+@Html.AntiForgeryToken()
+<script id="sobras" type="application/json">@Json.Serialize(Model)</script>
+<script src="~/front/main.js" type="module" asp-append-version="true"></script>

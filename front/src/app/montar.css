@@ -1,0 +1,194 @@
+:host {
+  display: block;
+}
+
+.voltar {
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+h2 small,
+.nota {
+  color: var(--aco);
+}
+
+button {
+  background: #fff;
+  border: 1px solid var(--aco-claro);
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tipos button {
+  padding: 0.75rem 1.75rem;
+  font-size: 1.15rem;
+}
+
+.tipos button[aria-pressed='true'] {
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: #fff;
+}
+
+.tela {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.cartao {
+  background: #fff;
+  border: 1px solid var(--aco-claro);
+  border-radius: 6px;
+  padding: 1.25rem;
+}
+
+.medidas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+label {
+  color: var(--aco);
+  font-weight: 600;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--aco-claro);
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  color: var(--grafite);
+}
+
+label input {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  margin-top: 1rem;
+  fill: none;
+}
+
+/* Traço com espessura fixa na tela, qualquer que seja a escala. */
+path {
+  vector-effect: non-scaling-stroke;
+}
+
+.quadro {
+  stroke: var(--grafite);
+  stroke-width: 6;
+}
+
+.barra {
+  stroke: var(--aco);
+  stroke-width: 3;
+}
+
+.cota {
+  stroke: var(--solda);
+  stroke-width: 1.5;
+}
+
+text {
+  fill: var(--grafite);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.erros {
+  margin: 2rem 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 5rem;
+  gap: 0.25rem 0.5rem;
+  align-items: end;
+  border-top: 1px solid var(--aco-claro);
+  padding: 0.5rem 0;
+}
+
+li label {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+li textarea,
+li input {
+  font-size: 1rem;
+}
+
+/* A caixa cresce com o texto, para o nome nunca ficar cortado. */
+textarea {
+  resize: vertical;
+  field-sizing: content;
+  min-height: 2.2rem;
+}
+
+.nome {
+  grid-column: 1 / -1;
+}
+
+li .numero {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+li button,
+.aviso {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.alterada {
+  box-shadow: inset 4px 0 var(--solda);
+  padding-left: 0.6rem;
+}
+
+.aviso {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.incluir {
+  margin: 0.75rem 0;
+}

@@ -1,0 +1,10 @@
+@model TelaTrabalhos
+@{
+    ViewData["Title"] = "Plano de Corte";
+}
+
+<app-root></app-root>
+
+@Html.AntiForgeryToken()
+<script id="trabalhos" type="application/json">@Json.Serialize(Model)</script>
+<script src="~/front/main.js" type="module" asp-append-version="true"></script>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Testes sem banco de dados e sem pacotes: um programa que sai com erro se algo falhar.
+    Compila os próprios arquivos do app, sem gerar nada em App/.
+    O MongoDB.Bson (só para gerar Ids) vem da pasta de saída do app: compile o app antes.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- CS8618 vem do Entity.cs do Core, que não se altera. -->
+    <NoWarn>NETSDK1138;CS8618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\App\Services\Otimizador.cs" Link="App\Otimizador.cs" />
+    <Compile Include="..\App\Services\Oficina.cs" Link="App\Oficina.cs" />
+    <Compile Include="..\App\Services\IOficinaStore.cs" Link="App\IOficinaStore.cs" />
+    <Compile Include="..\App\Services\MemoriaStore.cs" Link="App\MemoriaStore.cs" />
+    <Compile Include="..\App\Services\Relogio.cs" Link="App\Relogio.cs" />
+    <Compile Include="..\App\Models\Plano.cs" Link="App\Plano.cs" />
+    <Compile Include="..\App\Models\Documentos.cs" Link="App\Documentos.cs" />
+    <Compile Include="..\App\Models\Trabalho.cs" Link="App\Trabalho.cs" />
+    <Compile Include="..\App\Models\TrabalhosDeExemplo.cs" Link="App\TrabalhosDeExemplo.cs" />
+    <Compile Include="..\App\VendaERP.Core\Mongo\Entity.cs" Link="Core\Entity.cs" />
+    <Compile Include="..\App\VendaERP.Core\Mongo\IEntity.cs" Link="Core\IEntity.cs" />
+    <Reference Include="MongoDB.Bson">
+      <HintPath>..\App\bin\$(Configuration)\net6.0\MongoDB.Bson.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

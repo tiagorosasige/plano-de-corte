@@ -1,0 +1,161 @@
+/* Primeiro o celular: coluna estreita, alvos grandes para mão com luva. */
+:host {
+  display: block;
+  max-width: 30rem;
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.topo-trabalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--aco);
+}
+
+.topo-trabalho a {
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+.origem {
+  font-size: 1.15rem;
+}
+
+.alerta {
+  border-left: 5px solid var(--solda);
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+}
+
+.serra {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  height: 52vh;
+  min-height: 20rem;
+}
+
+rect {
+  fill: var(--aco-claro);
+  stroke: var(--grafite);
+  stroke-width: 2;
+}
+
+rect.proximo {
+  fill: var(--solda);
+}
+
+rect.cortado {
+  fill: #fff;
+  stroke-dasharray: 6 4;
+}
+
+rect.sobra {
+  fill: var(--aco);
+}
+
+text {
+  fill: var(--grafite);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.medida {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  color: var(--aco);
+  font-size: 1.25rem;
+}
+
+.medida strong {
+  color: var(--grafite);
+  font-size: clamp(4rem, 22vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.medida b {
+  margin-top: 1rem;
+  color: var(--grafite);
+}
+
+/* Os botões ficam sempre ao alcance do polegar. */
+.botoes {
+  position: sticky;
+  bottom: 0;
+  background: var(--fundo);
+  padding: 0.75rem 0;
+}
+
+button,
+.escolha {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--aco-claro);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+.cortei {
+  min-height: 5.5rem;
+  margin-bottom: 0.75rem;
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-top: 1px solid var(--aco-claro);
+  padding: 0.5rem 0;
+}
+
+li strong {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.escolha {
+  margin-bottom: 0.75rem;
+  text-decoration: none;
+}
+
+.escolha strong,
+.escolha span {
+  display: block;
+}
+
+.escolha strong {
+  font-size: 1.35rem;
+}
+
+.escolha span {
+  color: var(--aco);
+  font-weight: 400;
+}

@@ -1,0 +1,10 @@
+@model TelaTrabalhos
+@{
+    ViewData["Title"] = "Modo oficina";
+}
+
+<app-oficina></app-oficina>
+
+@Html.AntiForgeryToken()
+<script id="trabalhos" type="application/json">@Json.Serialize(Model)</script>
+<script src="~/front/main.js" type="module" asp-append-version="true"></script>

@@ -1,0 +1,248 @@
+:host {
+  display: block;
+}
+
+.voltar {
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.legenda,
+h2 small,
+.conta,
+.onde span,
+small {
+  color: var(--aco);
+}
+
+.onde {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid var(--aco-claro);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+}
+
+.onde p {
+  margin: 0;
+}
+
+.onde strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* Telas estreitas: as barras primeiro, e o "de onde é" preso no pé da tela. */
+.lado {
+  display: contents;
+}
+
+.onde {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+app-desenho {
+  flex: 0 0 min(35%, 220px);
+}
+
+/* Computador: barras à esquerda; desenho, economia e botões em uma coluna ao lado. */
+@media (min-width: 900px) {
+  .plano {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .lado {
+    display: block;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .onde {
+    position: static;
+    flex-direction: column;
+  }
+
+  app-desenho {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.comparacao {
+  margin-top: 1rem;
+}
+
+.comparacao p {
+  margin-bottom: 0.5rem;
+}
+
+.comparacao strong {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.comparacao p small {
+  display: block;
+}
+
+table {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  border-top: 1px solid var(--aco-claro);
+}
+
+.botao {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--aco-claro);
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  color: var(--grafite);
+  font-weight: 600;
+  text-align: center;
+}
+
+.principal {
+  margin-bottom: 0.15rem;
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: #fff;
+}
+
+form small {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.excluir {
+  margin-top: 1rem;
+  color: #b42318;
+}
+
+.confirmar {
+  margin-top: 1rem;
+  border: 2px solid #b42318;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.perigo {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+
+.definicoes {
+  position: absolute;
+}
+
+.grupo {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.vezes {
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+/* A letra das medidas acompanha a largura da barra. */
+.rolagem {
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.peca-inteira {
+  display: block;
+}
+
+/* Só no celular a barra rola de lado; no computador ela sempre cabe. */
+@media (max-width: 575px) {
+  .peca-inteira {
+    min-width: 800px;
+  }
+}
+
+.conta {
+  grid-column: 2;
+  margin: 0.25rem 0 0;
+}
+
+/* O fundo escuro aparece nos vãos: é o material que o disco come. */
+.corte {
+  fill: var(--grafite);
+}
+
+.pedaco {
+  cursor: pointer;
+  outline: none;
+}
+
+.pedaco rect {
+  fill: var(--aco-claro);
+  stroke: var(--grafite);
+}
+
+.pedaco.ativo rect {
+  fill: #fde0cc;
+}
+
+.pedaco:hover rect,
+.pedaco:focus rect {
+  fill: var(--solda);
+  stroke-width: 3;
+}
+
+text {
+  fill: var(--grafite);
+  font-size: clamp(0.75rem, 2.2cqw, 1.25rem);
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.em-pe {
+  font-size: clamp(0.7rem, 1.8cqw, 1rem);
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sobra text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6;
+}

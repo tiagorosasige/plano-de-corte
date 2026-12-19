@@ -1,0 +1,93 @@
+<div class="acoes nao-imprimir">
+  <a [href]="'#' + trabalho().id">← Voltar ao plano</a>
+  <button type="button" (click)="imprimir()">Imprimir</button>
+</div>
+
+<div class="papel">
+  <div class="cabeca">
+    <div>
+      <h1>{{ trabalho().nome }}</h1>
+      <p>Cliente: {{ trabalho().cliente }}</p>
+      <p>{{ trabalho().medida }} · salvo em {{ trabalho().salvoEm }}</p>
+      <p>
+        {{ trabalho().barras }} barras novas
+        @if (trabalho().sobrasUsadas > 0) {
+          + {{ trabalho().sobrasUsadas }} pontas da prateleira
+        }
+      </p>
+      <p>Medidas em mm · disco de {{ trabalho().discoMm }} mm</p>
+    </div>
+    <app-desenho [tipo]="trabalho().tipo" />
+  </div>
+
+  <svg class="definicoes" width="0" height="0" aria-hidden="true">
+    <pattern
+      id="hachura-folha"
+      width="6"
+      height="6"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)"
+    >
+      <rect width="6" height="6" fill="#fff" />
+      <path d="M0 0V6" stroke="#8a9097" stroke-width="1" />
+    </pattern>
+  </svg>
+
+  @for (p of perfis(); track p.nome) {
+    <section>
+      <div class="titulo">
+        <h2>{{ p.nome }}</h2>
+        <p>
+          @for (peca of p.pecas; track $index) {
+            <span>{{ peca.quantas }}× {{ peca.nome }} {{ mm(peca.mm) }}</span>
+          }
+        </p>
+      </div>
+
+      @for (g of p.grupos; track $index) {
+        <div class="grupo">
+          <svg width="100%" height="34">
+            <rect class="corte" [attr.width]="escala(g.barraMm)" height="34" />
+            @for (c of g.pedacos; track $index) {
+              <svg [attr.x]="escala(c.inicioMm)" [attr.width]="escala(c.comprimentoMm)" height="34">
+                <rect class="pedaco" width="100%" height="34" />
+                <text x="50%" y="50%" [class.em-pe]="c.comprimentoMm < 300">
+                  {{ mm(c.comprimentoMm) }}
+                </text>
+              </svg>
+            }
+            @if (g.sobraMm > 0) {
+              <rect
+                [attr.x]="escala(g.barraMm - g.sobraMm)"
+                [attr.width]="escala(g.sobraMm)"
+                height="34"
+                fill="url(#hachura-folha)"
+              />
+            }
+          </svg>
+
+          <p class="sobra">
+            @if (g.daPrateleira) {
+              <strong>Ponta da prateleira de {{ mm(g.barraMm) }}.</strong>
+            }
+            Sobra {{ mm(g.sobraMm) }}
+            @if (g.sobraMm >= trabalho().minimoMm) {
+              (guardar)
+            } @else if (g.sobraMm > 0) {
+              (refugo)
+            }
+          </p>
+
+          @for (numero of g.numeros; track numero) {
+            <div class="marcar">
+              <b>Barra {{ numero }}</b>
+              @for (c of g.pedacos; track $index) {
+                <span><i></i>{{ mm(c.comprimentoMm) }}</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
