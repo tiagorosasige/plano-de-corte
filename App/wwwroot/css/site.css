@@ -1,18 +1,14 @@
+/* CSS do app. Carrega por último, então vale sobre o Bootstrap e sobre o layout. */
+
+/* Tamanho da letra das telas: menor no celular. */
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
   html {
     font-size: 16px;
   }
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
 }

@@ -6,7 +6,7 @@
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -27,7 +27,7 @@
     <Compile Include="..\App\VendaERP.Core\Mongo\Entity.cs" Link="Core\Entity.cs" />
     <Compile Include="..\App\VendaERP.Core\Mongo\IEntity.cs" Link="Core\IEntity.cs" />
     <Reference Include="MongoDB.Bson">
-      <HintPath>..\App\bin\$(Configuration)\net6.0\MongoDB.Bson.dll</HintPath>
+      <HintPath>..\App\bin\$(Configuration)\net8.0\MongoDB.Bson.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>

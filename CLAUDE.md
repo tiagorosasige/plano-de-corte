@@ -5,7 +5,7 @@ App para serralheria: a pessoa digita as peças de um portão ou de uma grade e 
 ## Estrutura
 
 - `front/`: Angular novo.
-- `App/`: ASP.NET com o modelo de telas do Venda ERP.
+- `App/`: ASP.NET (.NET 8) com o modelo de telas do Venda ERP.
 
 O Razor abre a página e o Angular cuida da tela. Depois de mudar o `front/`, rode `npm run build` dentro dele: a saída vai para `App/wwwroot/front`, com nomes fixos.
 
@@ -16,9 +16,9 @@ O Razor abre a página e o Angular cuida da tela. Depois de mudar o `front/`, ro
 ### Escopo
 
 - Trabalhe somente dentro desta pasta (`plano-de-corte`).
-- Não altere nada em `App/VendaERP.Core/`.
-- Em `App/Program.cs`, não altere as linhas de `DBSettings` e `DBAccess`.
-- Não abra nenhum `appsettings.json`, nem a cópia que fica em `App/bin/`. Isso inclui busca de conteúdo que possa exibir trechos dele.
+- Não altere nada em `App/VendaERP.Core/` (inclui `Security/`) nem o arquivo `App/GlobalData.cs`.
+- Em `App/Program.cs`, não altere as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`.
+- Não abra o `appsettings.Local.json` nem nenhum `appsettings.json`, nem a cópia que fica em `App/bin/`. Isso inclui busca de conteúdo que possa exibir trechos dele.
 
 ### Execução
 
