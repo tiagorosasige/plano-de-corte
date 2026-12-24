@@ -64,14 +64,43 @@ namespace App.Services
             lock (_trava) return _sobras.Values.Where(s => !s.Consumida).Select(Copia).ToList();
         }
 
-        public bool TrocarReserva(string id, string? de, string? para)
+        public IReadOnlyList<PlanoCorteSobra> SobrasParaPlanejar(IReadOnlyCollection<string> perfis, string? planoAtual)
+        {
+            lock (_trava)
+                return _sobras.Values
+                    .Where(s => !s.Consumida && perfis.Contains(s.Perfil) && (s.Reserva == null || s.Reserva == planoAtual))
+                    .Select(Copia)
+                    .ToList();
+        }
+
+        public IReadOnlyDictionary<string, string> DonosDasReservas(IReadOnlyCollection<string> planoIds)
+        {
+            lock (_trava)
+                return _trabalhos.Values
+                    .Where(t => t.CortadoEm == null && planoIds.Contains(t.PlanoId))
+                    .ToDictionary(t => t.PlanoId, t => t.Nome);
+        }
+
+        public int TrocarReservas(IReadOnlyCollection<string> ids, string? de, string? para)
         {
             lock (_trava)
             {
-                if (!_sobras.TryGetValue(id, out var s) || s.Consumida || s.Reserva != de) return false;
-                s.Reserva = para;
-                return true;
+                var trocadas = 0;
+                foreach (var id in ids.Distinct())
+                {
+                    if (!_sobras.TryGetValue(id, out var s) || s.Consumida || s.Reserva != de) continue;
+                    s.Reserva = para;
+                    trocadas++;
+                }
+                return trocadas;
             }
+        }
+
+        public void LiberarReservas(string planoId)
+        {
+            lock (_trava)
+                foreach (var s in _sobras.Values.Where(s => !s.Consumida && s.Reserva == planoId))
+                    s.Reserva = null;
         }
 
         public void Consumir(IReadOnlyCollection<string> ids)
@@ -81,9 +110,11 @@ namespace App.Services
                     if (_sobras.TryGetValue(id, out var s)) s.Consumida = true;
         }
 
-        public void Acrescentar(PlanoCorteSobra sobra)
+        public void Acrescentar(IReadOnlyCollection<PlanoCorteSobra> sobras)
         {
-            lock (_trava) _sobras.TryAdd(sobra.Id, Copia(sobra));
+            lock (_trava)
+                foreach (var sobra in sobras)
+                    _sobras.TryAdd(sobra.Id, Copia(sobra));
         }
 
         public int MinimoMm
@@ -100,6 +131,10 @@ namespace App.Services
         public IReadOnlyList<Produto> BuscarProdutos(string texto) =>
             Produtos.Where(p => p.Nome.Contains(texto, StringComparison.OrdinalIgnoreCase)).ToList();
 
-        public Produto? Produto(string id) => Produtos.FirstOrDefault(p => p.Id == id);
+        IReadOnlyList<Produto> IOficinaStore.Produtos(IReadOnlyCollection<string> ids) =>
+            Produtos.Where(p => ids.Contains(p.Id)).ToList();
+
+        public IReadOnlyList<Produto> ProdutosComNome(IReadOnlyCollection<string> nomes) =>
+            Produtos.Where(p => nomes.Contains(p.Nome, StringComparer.OrdinalIgnoreCase)).ToList();
     }
 }

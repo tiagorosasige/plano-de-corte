@@ -256,7 +256,7 @@ static MemoriaStore Prateleira(int pontas)
 {
     var banco = new MemoriaStore();
     for (var i = 1; i <= pontas; i++)
-        banco.Acrescentar(new PlanoCorteSobra { Id = "s" + i, Perfil = Perfil, ComprimentoMm = 1000 + i * 40 });
+        banco.Acrescentar(new[] { new PlanoCorteSobra { Id = "s" + i, Perfil = Perfil, ComprimentoMm = 1000 + i * 40 } });
     return banco;
 }
 
@@ -283,12 +283,12 @@ class Atravessado : IOficinaStore
         return _real.Excluir(id, revisao);
     }
 
-    public bool TrocarReserva(string id, string? de, string? para)
+    public int TrocarReservas(IReadOnlyCollection<string> ids, string? de, string? para)
     {
         var outra = AntesDeReservar;
         AntesDeReservar = null;
         outra?.Invoke();
-        return _real.TrocarReserva(id, de, para);
+        return _real.TrocarReservas(ids, de, para);
     }
 
     public IReadOnlyList<PlanoCorteTrabalho> Trabalhos() => _real.Trabalhos();
@@ -297,10 +297,16 @@ class Atravessado : IOficinaStore
     public bool Substituir(PlanoCorteTrabalho trabalho, int revisao) => _real.Substituir(trabalho, revisao);
     public IReadOnlyList<PlanoCorteSobra> Sobras() => _real.Sobras();
     public void Consumir(IReadOnlyCollection<string> ids) => _real.Consumir(ids);
-    public void Acrescentar(PlanoCorteSobra sobra) => _real.Acrescentar(sobra);
+    public void Acrescentar(IReadOnlyCollection<PlanoCorteSobra> sobras) => _real.Acrescentar(sobras);
+    public IReadOnlyList<PlanoCorteSobra> SobrasParaPlanejar(IReadOnlyCollection<string> perfis, string? planoAtual) =>
+        _real.SobrasParaPlanejar(perfis, planoAtual);
+    public IReadOnlyDictionary<string, string> DonosDasReservas(IReadOnlyCollection<string> planoIds) =>
+        _real.DonosDasReservas(planoIds);
+    public void LiberarReservas(string planoId) => _real.LiberarReservas(planoId);
     public int MinimoMm { get => _real.MinimoMm; set => _real.MinimoMm = value; }
     public IReadOnlyList<Cliente> BuscarClientes(string texto) => _real.BuscarClientes(texto);
     public Cliente? Cliente(string id) => _real.Cliente(id);
     public IReadOnlyList<Produto> BuscarProdutos(string texto) => _real.BuscarProdutos(texto);
-    public Produto? Produto(string id) => _real.Produto(id);
+    public IReadOnlyList<Produto> Produtos(IReadOnlyCollection<string> ids) => _real.Produtos(ids);
+    public IReadOnlyList<Produto> ProdutosComNome(IReadOnlyCollection<string> nomes) => _real.ProdutosComNome(nomes);
 }

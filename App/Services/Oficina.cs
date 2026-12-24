@@ -13,6 +13,11 @@ namespace App.Services
     public class Oficina
     {
         private static readonly string[] Tipos = { "portao", "grade", "escada", "corrimao" };
+        private const int MaximoDeLetras = 100;
+        private const int MaximoDePerfis = 50;
+
+        /// <summary>Vezes que o plano tenta reservar pontas antes de desistir delas e usar só barras novas.</summary>
+        private const int TentativasComPontas = 5;
         private readonly IOficinaStore _store;
 
         public Oficina(IOficinaStore store) => _store = store;
@@ -35,6 +40,12 @@ namespace App.Services
             if (pecas.Any(p => p.ComprimentoMm <= 0 || p.ComprimentoMm > Otimizador.BarraMm))
                 return (null, "Há peça sem medida ou maior que a barra de 6 m.");
             if (pecas.Sum(p => (long)p.Quantidade) > 2000) return (null, "O limite é de 2.000 peças por trabalho.");
+            if (pecas.Any(p => p.Nome.Length > MaximoDeLetras || p.Perfil.Length > MaximoDeLetras))
+                return (null, $"O nome e o perfil da peça têm até {MaximoDeLetras} letras.");
+            if (pecas.Select(p => p.Perfil).Distinct().Count() > MaximoDePerfis)
+                return (null, $"O limite é de {MaximoDePerfis} perfis diferentes por trabalho.");
+            var medida = novo.Medida?.Trim() ?? "";
+            if (medida.Length > MaximoDeLetras) return (null, $"A medida tem até {MaximoDeLetras} letras.");
 
             var trabalho = new PlanoCorteTrabalho
             {
@@ -43,7 +54,7 @@ namespace App.Services
                 ClienteId = cliente.Id,
                 Cliente = cliente.Nome,
                 Tipo = novo.Tipo,
-                Medida = novo.Medida ?? "",
+                Medida = medida,
                 PecasJson = JsonSerializer.Serialize(pecas),
                 PrecosJson = JsonSerializer.Serialize(Precos(pecas, novo.Produtos)),
                 CriadoEm = DateTime.UtcNow,
@@ -55,16 +66,33 @@ namespace App.Services
         /// <summary>Preço do produto escolhido ou, sem escolha, do produto com o mesmo nome do perfil.</summary>
         private Dictionary<string, decimal> Precos(Peca[] pecas, Dictionary<string, string>? escolhidos)
         {
+            var perfis = pecas.Select(p => p.Perfil).Distinct().ToArray();
+            var comEscolha = perfis
+                .Where(p => escolhidos != null && !string.IsNullOrEmpty(escolhidos.GetValueOrDefault(p)))
+                .ToDictionary(p => p, p => escolhidos![p]);
+            var semEscolha = perfis.Where(p => !comEscolha.ContainsKey(p)).ToArray();
+
+            // Duas consultas para o trabalho inteiro: uma pelos produtos escolhidos, outra pelos nomes dos perfis.
+            var porId = _store.Produtos(comEscolha.Values.Distinct().ToArray()).ToDictionary(p => p.Id);
+            var porNome = _store.ProdutosComNome(semEscolha)
+                .GroupBy(p => p.Nome, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
             var precos = new Dictionary<string, decimal>();
-            foreach (var perfil in pecas.Select(p => p.Perfil).Distinct())
+            foreach (var perfil in perfis)
             {
-                var produto = escolhidos != null && escolhidos.TryGetValue(perfil, out var id)
-                    ? _store.Produto(id)
-                    : _store.BuscarProdutos(perfil)
-                        .FirstOrDefault(p => string.Equals(p.Nome, perfil, StringComparison.OrdinalIgnoreCase));
+                var produto = comEscolha.TryGetValue(perfil, out var id)
+                    ? porId.GetValueOrDefault(id)
+                    : porNome.GetValueOrDefault(perfil);
                 if (produto is { Preco: > 0 }) precos[perfil] = produto.Preco;
             }
             return precos;
+        }
+
+        /// <summary>As pontas que um plano reservou, separadas pelo dono que tinham antes.</summary>
+        private record Reservas(string[] Livres, string[] DoPlanoAnterior, string? PlanoAnterior)
+        {
+            public static readonly Reservas Nenhuma = new(Array.Empty<string>(), Array.Empty<string>(), null);
         }
 
         private void Inserir(PlanoCorteTrabalho trabalho, Peca[] pecas)
@@ -87,42 +115,47 @@ namespace App.Services
         /// Calcula e reserva as pontas usadas. Se outra pessoa pegar uma delas no meio,
         /// devolve o que reservou e calcula de novo.
         /// </summary>
-        private (string PlanoId, string PlanoJson, List<(string Id, string? Antes)> Reservas) Planejar(
-            Peca[] pecas,
-            string? planoAtual)
+        private (string PlanoId, string PlanoJson, Reservas Reservas) Planejar(Peca[] pecas, string? planoAtual)
         {
             var planoId = ObjectId.GenerateNewId().ToString();
-            for (var tentativa = 0; ; tentativa++)
+            var perfisDasPecas = pecas.Select(p => p.Perfil).Distinct().ToArray();
+
+            for (var tentativa = 0; tentativa < TentativasComPontas; tentativa++)
             {
-                // Na última tentativa desiste das pontas e usa só barras novas.
-                var disponiveis = tentativa < 5
-                    ? _store.Sobras().Where(s => s.Reserva == null || s.Reserva == planoAtual).ToArray()
-                    : Array.Empty<PlanoCorteSobra>();
+                // Só as pontas que servem a este trabalho: dos perfis dele, livres ou já reservadas para ele.
+                var disponiveis = _store.SobrasParaPlanejar(perfisDasPecas, planoAtual);
                 var perfis = Otimizador.Calcular(
                     pecas,
                     disponiveis.Select(s => new SobraGuardada(s.Id, s.Perfil, s.ComprimentoMm)).ToArray());
 
-                var reservas = new List<(string Id, string? Antes)>();
-                var conseguiu = true;
-                foreach (var id in perfis.SelectMany(p => p.Grupos).SelectMany(g => g.SobraIds))
-                {
-                    var antes = disponiveis.First(s => s.Id == id).Reserva;
-                    if (!_store.TrocarReserva(id, antes, planoId))
-                    {
-                        conseguiu = false;
-                        break;
-                    }
-                    reservas.Add((id, antes));
-                }
+                var donos = disponiveis.ToDictionary(s => s.Id, s => s.Reserva);
+                var usadas = perfis.SelectMany(p => p.Grupos).SelectMany(g => g.SobraIds).ToArray();
+                var reservas = new Reservas(
+                    usadas.Where(id => donos[id] == null).ToArray(),
+                    usadas.Where(id => donos[id] != null).ToArray(),
+                    planoAtual);
 
-                if (conseguiu) return (planoId, JsonSerializer.Serialize(perfis), reservas);
+                if (Reservar(reservas, planoId)) return (planoId, JsonSerializer.Serialize(perfis), reservas);
                 Devolver(reservas, planoId);
             }
+
+            // Outra pessoa levou pontas em todas as tentativas: desiste delas e usa só barras novas.
+            var soBarrasNovas = Otimizador.Calcular(pecas, Array.Empty<SobraGuardada>());
+            return (planoId, JsonSerializer.Serialize(soBarrasNovas), Reservas.Nenhuma);
         }
 
-        private void Devolver(List<(string Id, string? Antes)> reservas, string planoId)
+        // Uma gravação por grupo, com a condição junto: se alguma ponta já tem outro dono, a contagem não fecha.
+        private bool Reservar(Reservas reservas, string planoId) =>
+            _store.TrocarReservas(reservas.Livres, null, planoId) == reservas.Livres.Length
+            && (reservas.DoPlanoAnterior.Length == 0
+                || _store.TrocarReservas(reservas.DoPlanoAnterior, reservas.PlanoAnterior, planoId) == reservas.DoPlanoAnterior.Length);
+
+        // Só volta o que está mesmo com este plano; cada ponta retorna ao dono que tinha antes.
+        private void Devolver(Reservas reservas, string planoId)
         {
-            foreach (var (id, antes) in reservas) _store.TrocarReserva(id, planoId, antes);
+            if (reservas.Livres.Length > 0) _store.TrocarReservas(reservas.Livres, planoId, null);
+            if (reservas.DoPlanoAnterior.Length > 0)
+                _store.TrocarReservas(reservas.DoPlanoAnterior, planoId, reservas.PlanoAnterior);
         }
 
         /// <summary>Refaz o plano com as sobras de agora. Só antes do primeiro corte.</summary>
@@ -166,11 +199,7 @@ namespace App.Services
             }
         }
 
-        private void Liberar(string planoId)
-        {
-            foreach (var ponta in _store.Sobras().Where(s => s.Reserva == planoId))
-                _store.TrocarReserva(ponta.Id, planoId, null);
-        }
+        private void Liberar(string planoId) => _store.LiberarReservas(planoId);
 
         /// <summary>
         /// Marca que o corte começou: daqui em diante o plano não muda. Falso se o plano
@@ -197,7 +226,10 @@ namespace App.Services
             var trabalho = _store.Trabalho(id)!;
             var minimo = _store.MinimoMm;
             var numero = 0;
+            var novas = new List<PlanoCorteSobra>();
+            var consumidas = new List<string>();
 
+            // Monta as listas na memória e grava cada uma de uma vez.
             foreach (var perfil in Perfis(trabalho))
                 foreach (var grupo in perfil.Grupos)
                 {
@@ -205,7 +237,7 @@ namespace App.Services
                     {
                         numero++;
                         if (grupo.SobraMm < minimo) continue;
-                        _store.Acrescentar(new PlanoCorteSobra
+                        novas.Add(new PlanoCorteSobra
                         {
                             Id = IdDaPonta(id, numero),
                             Perfil = perfil.Perfil,
@@ -214,8 +246,10 @@ namespace App.Services
                             CriadaEm = DateTime.UtcNow,
                         });
                     }
-                    _store.Consumir(grupo.SobraIds);
+                    consumidas.AddRange(grupo.SobraIds);
                 }
+            _store.Acrescentar(novas);
+            _store.Consumir(consumidas);
 
             while (trabalho.CortadoEm == null)
             {
@@ -240,8 +274,11 @@ namespace App.Services
 
         public TelaSobras Sobras()
         {
-            var donos = _store.Trabalhos().Where(t => t.CortadoEm == null).ToDictionary(t => t.PlanoId, t => t.Nome);
-            var perfis = _store.Sobras()
+            var pontas = _store.Sobras();
+            // Só os trabalhos donos das pontas que estão na tela.
+            var donos = _store.DonosDasReservas(
+                pontas.Where(s => s.Reserva != null).Select(s => s.Reserva!).Distinct().ToArray());
+            var perfis = pontas
                 .GroupBy(s => s.Perfil)
                 .OrderBy(g => g.Key)
                 .Select(g => new PerfilNaPrateleira(
@@ -302,10 +339,11 @@ namespace App.Services
         /// <summary>Os quatro trabalhos do modo de exemplo.</summary>
         public void CriarExemplos()
         {
+            var clientes = _store.BuscarClientes("");
             for (var i = 0; i < TrabalhosDeExemplo.Todos.Length; i++)
             {
                 var e = TrabalhosDeExemplo.Todos[i];
-                var cliente = _store.BuscarClientes("")[i];
+                var cliente = clientes[i];
                 Salvar(new NovoTrabalho(e.Nome, cliente.Id, e.Tipo, e.Medida, e.Pecas, null));
             }
         }

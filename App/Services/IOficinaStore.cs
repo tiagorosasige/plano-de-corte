@@ -20,16 +20,28 @@ namespace App.Services
         /// <summary>Só apaga se a revisão no banco ainda for a informada.</summary>
         bool Excluir(string id, int revisao);
 
-        /// <summary>Pontas ainda não consumidas.</summary>
+        /// <summary>Entre os planos informados, os de trabalhos ainda não cortados, com o nome do trabalho.</summary>
+        IReadOnlyDictionary<string, string> DonosDasReservas(IReadOnlyCollection<string> planoIds);
+
+        /// <summary>Pontas ainda não consumidas, até o teto da tela da prateleira.</summary>
         IReadOnlyList<PlanoCorteSobra> Sobras();
 
-        /// <summary>Só troca se a ponta existir, não tiver sido consumida e o dono for "de".</summary>
-        bool TrocarReserva(string id, string? de, string? para);
+        /// <summary>Pontas destes perfis que estão livres ou reservadas para o plano informado.</summary>
+        IReadOnlyList<PlanoCorteSobra> SobrasParaPlanejar(IReadOnlyCollection<string> perfis, string? planoAtual);
+
+        /// <summary>
+        /// Troca o dono das pontas informadas, em uma gravação só. Só muda a ponta que existe, não foi
+        /// consumida e tem "de" como dono. Devolve quantas mudou.
+        /// </summary>
+        int TrocarReservas(IReadOnlyCollection<string> ids, string? de, string? para);
+
+        /// <summary>Solta todas as pontas reservadas para o plano.</summary>
+        void LiberarReservas(string planoId);
 
         void Consumir(IReadOnlyCollection<string> ids);
 
-        /// <summary>Não faz nada se o Id já existir, mesmo consumido.</summary>
-        void Acrescentar(PlanoCorteSobra sobra);
+        /// <summary>Guarda as pontas novas. Não faz nada com as de Id já existente, mesmo consumidas.</summary>
+        void Acrescentar(IReadOnlyCollection<PlanoCorteSobra> sobras);
 
         int MinimoMm { get; set; }
 
@@ -37,6 +49,9 @@ namespace App.Services
         IReadOnlyList<Cliente> BuscarClientes(string texto);
         Cliente? Cliente(string id);
         IReadOnlyList<Produto> BuscarProdutos(string texto);
-        Produto? Produto(string id);
+        IReadOnlyList<Produto> Produtos(IReadOnlyCollection<string> ids);
+
+        /// <summary>Produtos cujo nome é igual a um dos informados, sem diferenciar maiúsculas.</summary>
+        IReadOnlyList<Produto> ProdutosComNome(IReadOnlyCollection<string> nomes);
     }
 }
